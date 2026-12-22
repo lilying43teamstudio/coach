@@ -2368,65 +2368,6 @@ const GAS_URL = `https://script.google.com/macros/s/AKfycbzzoOEg92IO_JVOca5AYk7u
   }
 
   // ---------- Events ----------
-  window.addEventListener('DOMContentLoaded', async () => {
-    buildSwatches();
-
-    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
-      st.tab = b.dataset.tab; renderTab();
-    }));
-    document.querySelectorAll('#filterRow .pill').forEach(b => b.addEventListener('click', () => {
-      st.filter = b.dataset.filter;
-      document.querySelectorAll('#filterRow .pill').forEach(x => x.classList.toggle('active', x === b));
-      renderBookings();
-    }));
-
-    $('pqAlertBanner').addEventListener('click', () => {
-      st.tab = 'faq';
-      renderTab();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-
-    try { st.adminPw = sessionStorage.getItem('owner_admin_pw') || ''; } catch (e) {}
-    $('adminPwSubmit').addEventListener('click', () => {
-      const v = ($('adminPwInput').value || '').trim();
-      if (!v) { $('adminPwErr').textContent = '請輸入密碼'; $('adminPwErr').hidden = false; return; }
-      st.adminPw = v;
-      try { sessionStorage.setItem('owner_admin_pw', v); } catch (e) {}
-      $('adminPwErr').hidden = true;
-      loadAll();
-    });
-    $('adminPwInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('adminPwSubmit').click(); });
-    $('refreshBtn').addEventListener('click', loadAll);
-    $('toggleAddBtn').addEventListener('click', () => { $('tabAdd').hidden = !$('tabAdd').hidden; });
-    $('cancelAddBtn').addEventListener('click', () => { $('tabAdd').hidden = true; });
-    $('addSubmitBtn').addEventListener('click', submitManualBooking);
-
-    $('calPrev').addEventListener('click', () => {
-      st.calM--; if (st.calM < 1) { st.calM = 12; st.calY--; } renderCalendar();
-    });
-    $('calNext').addEventListener('click', () => {
-      st.calM++; if (st.calM > 12) { st.calM = 1; st.calY++; } renderCalendar();
-    });
-    $('addCustomTimeBtn').addEventListener('click', () => {
-      const v = $('customTimeInput').value;
-      if (!v) return;
-      if (st.slotPool.indexOf(v) === -1) st.slotPool = st.slotPool.concat(v).sort();
-      if (st.selSlots.indexOf(v) === -1) st.selSlots = st.selSlots.concat(v).sort();
-      renderSlotChips();
-    });
-    $('jumpNextMonthBtn').addEventListener('click', () => {
-      const now = new Date();
-      const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-      st.calY = next.getFullYear();
-      st.calM = next.getMonth() + 1;
-      st.selDate = `${st.calY}/${pad2(st.calM)}/01`;
-      renderCalendar();
-    });
-    $('setDayOffBtn').addEventListener('click', () => saveDaySchedule([]));
-    $('resetDayBtn').addEventListener('click', resetDaySchedule);
-    $('saveSchedBtn').addEventListener('click', () => saveDaySchedule(st.selSlots));
-    $('saveReleaseRuleBtn').addEventListener('click', saveReleaseRule);
-
   function updateTravelRuleUI() {
     if (!st.data) return;
     const ensureOpt = (sel, val, label) => {
@@ -2484,7 +2425,6 @@ const GAS_URL = `https://script.google.com/macros/s/AKfycbzzoOEg92IO_JVOca5AYk7u
       $('saveTravelRuleBtn').disabled = false;
     }
   }
-  if ($('saveTravelRuleBtn')) $('saveTravelRuleBtn').addEventListener('click', saveTravelRule);
 
   function updateStoreProfileUI() {
     if (!st.data) return;
@@ -2574,6 +2514,68 @@ const GAS_URL = `https://script.google.com/macros/s/AKfycbzzoOEg92IO_JVOca5AYk7u
       showToast('圖片處理失敗，請換一張 JPG 或 PNG 重試');
     }
   }
+
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    buildSwatches();
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+      st.tab = b.dataset.tab; renderTab();
+    }));
+    document.querySelectorAll('#filterRow .pill').forEach(b => b.addEventListener('click', () => {
+      st.filter = b.dataset.filter;
+      document.querySelectorAll('#filterRow .pill').forEach(x => x.classList.toggle('active', x === b));
+      renderBookings();
+    }));
+
+    $('pqAlertBanner').addEventListener('click', () => {
+      st.tab = 'faq';
+      renderTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    try { st.adminPw = sessionStorage.getItem('owner_admin_pw') || ''; } catch (e) {}
+    $('adminPwSubmit').addEventListener('click', () => {
+      const v = ($('adminPwInput').value || '').trim();
+      if (!v) { $('adminPwErr').textContent = '請輸入密碼'; $('adminPwErr').hidden = false; return; }
+      st.adminPw = v;
+      try { sessionStorage.setItem('owner_admin_pw', v); } catch (e) {}
+      $('adminPwErr').hidden = true;
+      loadAll();
+    });
+    $('adminPwInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('adminPwSubmit').click(); });
+    $('refreshBtn').addEventListener('click', loadAll);
+    $('toggleAddBtn').addEventListener('click', () => { $('tabAdd').hidden = !$('tabAdd').hidden; });
+    $('cancelAddBtn').addEventListener('click', () => { $('tabAdd').hidden = true; });
+    $('addSubmitBtn').addEventListener('click', submitManualBooking);
+
+    $('calPrev').addEventListener('click', () => {
+      st.calM--; if (st.calM < 1) { st.calM = 12; st.calY--; } renderCalendar();
+    });
+    $('calNext').addEventListener('click', () => {
+      st.calM++; if (st.calM > 12) { st.calM = 1; st.calY++; } renderCalendar();
+    });
+    $('addCustomTimeBtn').addEventListener('click', () => {
+      const v = $('customTimeInput').value;
+      if (!v) return;
+      if (st.slotPool.indexOf(v) === -1) st.slotPool = st.slotPool.concat(v).sort();
+      if (st.selSlots.indexOf(v) === -1) st.selSlots = st.selSlots.concat(v).sort();
+      renderSlotChips();
+    });
+    $('jumpNextMonthBtn').addEventListener('click', () => {
+      const now = new Date();
+      const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      st.calY = next.getFullYear();
+      st.calM = next.getMonth() + 1;
+      st.selDate = `${st.calY}/${pad2(st.calM)}/01`;
+      renderCalendar();
+    });
+    $('setDayOffBtn').addEventListener('click', () => saveDaySchedule([]));
+    $('resetDayBtn').addEventListener('click', resetDaySchedule);
+    $('saveSchedBtn').addEventListener('click', () => saveDaySchedule(st.selSlots));
+    $('saveReleaseRuleBtn').addEventListener('click', saveReleaseRule);
+
+    if ($('saveTravelRuleBtn')) $('saveTravelRuleBtn').addEventListener('click', saveTravelRule);
 
   if ($('faqImageFile')) $('faqImageFile').addEventListener('change', () => handleImagePick($('faqImageFile'), 'faq', setFaqImageUI));
   if ($('faqImageClearBtn')) $('faqImageClearBtn').addEventListener('click', () => setFaqImageUI(''));
